@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interactive English Quiz - Mr. Alaa El-Naggar</title>
+    <style>
+        /* General Styles */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 0;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-bottom: 50px;
+        }
+
+        /* Header */
+        header {
+            width: 100%;
+            background: linear-gradient(90deg, #1abc9c, #16a085);
+            color: white;
+            padding: 20px 0;
+            text-align: center;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+            margin-bottom: 30px;
+        }
+
+        header h1 {
+            font-size: 2.5em;
+            margin: 0;
+            font-weight: 700;
+        }
+
+        header p {
+            font-size: 1.2em;
+            margin: 5px 0 0;
+            opacity: 0.9;
+        }
+
+        /* Container */
+        .container {
+            width: 90%;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+
+        /* Pre-Quiz Section */
+        #pre-quiz {
+            background-color: #ffffff;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            margin-bottom: 30px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            width: 90%;
+            max-width: 500px;
+        }
+
+        #pre-quiz input {
+            padding: 12px;
+            border: 2px solid #ccc;
+            border-radius: 8px;
+            font-size: 1em;
+            transition: border-color 0.3s;
+        }
+
+        #pre-quiz input:focus {
+            border-color: #1abc9c;
+            outline: none;
+        }
+
+        #timer {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: #e74c3c;
+            text-align: center;
+            background-color: #fceae9;
+            padding: 10px;
+            border-radius: 8px;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.1);
+        }
+
+        /* Question Card */
+        .question-card {
+            background-color: #ffffff;
+            padding: 25px;
+            margin-bottom: 20px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+            border-left: 5px solid #3498db;
+        }
+
+        .question-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.15);
+        }
+
+        .question-text {
+            font-size: 1.1em;
+            font-weight: 500;
+            margin-bottom: 15px;
+            line-height: 1.6;
+        }
+        
+        .question-text b {
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        .options label {
+            display: flex;
+            align-items: center;
+            padding: 10px 15px;
+            margin: 8px 0;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: background-color 0.3s, color 0.3s, box-shadow 0.3s;
+            border: 1px solid #eee;
+            position: relative;
+        }
+
+        .options label:hover {
+            background-color: #ecf0f1;
+        }
+
+        .options input[type="radio"] {
+            margin-right: 10px;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            width: 18px;
+            height: 18px;
+            border: 2px solid #3498db;
+            border-radius: 50%;
+            outline: none;
+            cursor: pointer;
+            transition: background-color 0.3s;
+        }
+
+        .options input[type="radio"]:checked {
+            background-color: #3498db;
+            border-color: #3498db;
+        }
+        
+        /* Highlighting for results */
+        .highlight-correct {
+            background-color: #e6ffe6 !important; /* Light Green */
+            border-color: #2ecc71 !important;
+        }
+        
+        .highlight-wrong {
+            background-color: #ffe6e6 !important; /* Light Red */
+            border-color: #e74c3c !important;
+        }
+
+        /* Result Area */
+        #results {
+            margin-top: 30px;
+            padding: 30px;
+            background-color: #ffffff;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.1);
+            text-align: center;
+            width: 90%;
+            max-width: 600px;
+            display: none; /* Hidden until finished */
+            border: 5px solid #f39c12;
+        }
+
+        #score-display {
+            font-size: 2em;
+            font-weight: bold;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+
+        #feedback-message {
+            font-size: 1.5em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .correct-answer-card {
+            background-color: #ecf0f1;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 20px;
+            text-align: left;
+            border-left: 4px solid #f39c12;
+        }
+        
+        .correct-answer-card h4 {
+            color: #f39c12;
+            margin-top: 0;
+            font-size: 1.1em;
+        }
+        
+        /* Finish Button */
+        #finish-btn {
+            background-color: #f39c12;
+            color: white;
+            padding: 15px 30px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1.2em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+            margin-top: 30px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+            width: 100%;
+            max-width: 300px;
+            display: block;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        #finish-btn:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+        }
+
+        #finish-btn:active {
+            transform: translateY(0);
+        }
+
+        /* WhatsApp Button */
+        #whatsapp-btn {
+            display: none; /* Hidden initially */
+            background-color: #25d366;
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+            transition: background-color 0.3s, transform 0.1s;
+            width: 100%;
+            max-width: 300px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        
+        #whatsapp-btn:hover {
+            background-color: #128c7e;
+            transform: translateY(-2px);
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            header h1 {
+                font-size: 2em;
+            }
+
+            header p {
+                font-size: 1em;
+            }
+
+            .question-card {
+                padding: 15px;
+            }
+
+            .container {
+                width: 95%;
+            }
+            
+            #finish-btn, #whatsapp-btn {
+                font-size: 1.1em;
+                padding: 12px 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <h1>👉 Mr. Alaa El-Naggar مستر علاء النجار</h1>
+        <p>Interactive English Quiz</p>
+    </header>
+
+    <div class="container">
+        
+        <div id="pre-quiz">
+            <label for="student-name">Please enter your name to start:</label>
+            <input type="text" id="student-name" placeholder="Your Name" required>
+            <div id="timer">Time Remaining: 30:00</div>
+        </div>
+        
+        <form id="quiz-form">
+            <div class="question-card" data-section="A">
+                <div class="question-text">
+                    <b>Section A:</b> Read and complete the text with words from the following list:
+                    <br><i>(weakness - identity - strength - traditions - volunteering)</i>
+                    <p>I think (1)....................is not just your name or where you are from. It's also about your personality, values, and dreams. I come from a big Egyptian family that values (2)................ but I also love reading, solving problems, and (3).................... That's part of who I am. When I was younger, I thought being quiet was a weakness, but now I see it as a (4).....................</p>
+                </div>
+
+                <div class="question-text"><b>Q1: (1)</b> I think <b>(1)</b>...is not just your name...</div>
+                <div class="options" data-correct="identity">
+                    <label><input type="radio" name="A1" value="weakness">weakness</label>
+                    <label><input type="radio" name="A1" value="identity">identity</label>
+                    <label><input type="radio" name="A1" value="strength">strength</label>
+                    <label><input type="radio" name="A1" value="traditions">traditions</label>
+                </div>
+                
+                <div class="question-text"><b>Q2: (2)</b> ...family that values <b>(2)</b>...</div>
+                <div class="options" data-correct="traditions">
+                    <label><input type="radio" name="A2" value="identity">identity</label>
+                    <label><input type="radio" name="A2" value="volunteering">volunteering</label>
+                    <label><input type="radio" name="A2" value="traditions">traditions</label>
+                    <label><input type="radio" name="A2" value="weakness">weakness</label>
+                </div>
+
+                <div class="question-text"><b>Q3: (3)</b> ...solving problems, and <b>(3)</b>...</div>
+                <div class="options" data-correct="volunteering">
+                    <label><input type="radio" name="A3" value="strength">strength</label>
+                    <label><input type="radio" name="A3" value="volunteering">volunteering</label>
+                    <label><input type="radio" name="A3" value="traditions">traditions</label>
+                    <label><input type="radio" name="A3" value="identity">identity</label>
+                </div>
+
+                <div class="question-text"><b>Q4: (4)</b> ...I see it as a <b>(4)</b>.</div>
+                <div class="options" data-correct="strength">
+                    <label><input type="radio" name="A4" value="weakness">weakness</label>
+                    <label><input type="radio" name="A4" value="strength">strength</label>
+                    <label><input type="radio" name="A4" value="volunteering">volunteering</label>
+                    <label><input type="radio" name="A4" value="traditions">traditions</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-section="B">
+                <div class="question-text">
+                    <b>Section B:</b> Read and complete the text with words from the following list:
+                    <br><i>(have - has - dies - died - for - wondered - heart)</i>
+                    <p>Dr. Magdi Yacoub was born in Egypt in 1935. Since he was young, he (1)....................enjoyed reading about science and medicine. When his father's sister (2)................... from heart disease, Magdi felt very sad. He (4)...................how doctors could save people with (3).....................problems.</p>
+                </div>
+
+                <div class="question-text"><b>Q5: (1)</b> Since he was young, he <b>(1)</b>...enjoyed reading...</div>
+                <div class="options" data-correct="has">
+                    <label><input type="radio" name="B1" value="have">have</label>
+                    <label><input type="radio" name="B1" value="has">has</label>
+                    <label><input type="radio" name="B1" value="for">for</label>
+                    <label><input type="radio" name="B1" value="wondered">wondered</label>
+                </div>
+                
+                <div class="question-text"><b>Q6: (2)</b> When his father's sister <b>(2)</b>... from heart disease...</div>
+                <div class="options" data-correct="died">
+                    <label><input type="radio" name="B2" value="dies">dies</label>
+                    <label><input type="radio" name="B2" value="died">died</label>
+                    <label><input type="radio" name="B2" value="heart">heart</label>
+                    <label><input type="radio" name="B2" value="wondered">wondered</label>
+                </div>
+
+                <div class="question-text"><b>Q7: (3)</b> ...save people with <b>(3)</b>...problems.</div>
+                <div class="options" data-correct="heart">
+                    <label><input type="radio" name="B3" value="for">for</label>
+                    <label><input type="radio" name="B3" value="heart">heart</label>
+                    <label><input type="radio" name="B3" value="has">has</label>
+                    <label><input type="radio" name="B3" value="died">died</label>
+                </div>
+
+                <div class="question-text"><b>Q8: (4)</b> He has <b>(4)</b>...how doctors could save people...</div>
+                <div class="options" data-correct="wondered">
+                    <label><input type="radio" name="B4" value="for">for</label>
+                    <label><input type="radio" name="B4" value="died">died</label>
+                    <label><input type="radio" name="B4" value="wondered">wondered</label>
+                    <label><input type="radio" name="B4" value="heart">heart</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-section="C">
+                <div class="question-text">
+                    <b>Section C:</b> Read and complete the text with words from the following list:
+                    <br><i>(siblings - language - media - expressions - connection)</i>
+                    <p>Good communication is the key to strong relationships. Whether it's with your parents, (1)..................... or friends, the way you talk and listen affects your (2).....................with others. Communication isn't only about words it includes your tone of voice, facial (3)..................... and body (4).......................... Even a simple smile or a text message can show someone you care.</p>
+                </div>
+
+                <div class="question-text"><b>Q9: (1)</b> ...parents, <b>(1)</b>... or friends...</div>
+                <div class="options" data-correct="siblings">
+                    <label><input type="radio" name="C1" value="media">media</label>
+                    <label><input type="radio" name="C1" value="expressions">expressions</label>
+                    <label><input type="radio" name="C1" value="siblings">siblings</label>
+                    <label><input type="radio" name="C1" value="language">language</label>
+                </div>
+                
+                <div class="question-text"><b>Q10: (2)</b> ...affects your <b>(2)</b>...with others.</div>
+                <div class="options" data-correct="connection">
+                    <label><input type="radio" name="C2" value="language">language</label>
+                    <label><input type="radio" name="C2" value="connection">connection</label>
+                    <label><input type="radio" name="C2" value="siblings">siblings</label>
+                    <label><input type="radio" name="C2" value="media">media</label>
+                </div>
+
+                <div class="question-text"><b>Q11: (3)</b> ...facial <b>(3)</b>...</div>
+                <div class="options" data-correct="expressions">
+                    <label><input type="radio" name="C3" value="media">media</label>
+                    <label><input type="radio" name="C3" value="language">language</label>
+                    <label><input type="radio" name="C3" value="connection">connection</label>
+                    <label><input type="radio" name="C3" value="expressions">expressions</label>
+                </div>
+
+                <div class="question-text"><b>Q12: (4)</b> ...and body <b>(4)</b>...</div>
+                <div class="options" data-correct="language">
+                    <label><input type="radio" name="C4" value="connection">connection</label>
+                    <label><input type="radio" name="C4" value="expressions">expressions</label>
+                    <label><input type="radio" name="C4" value="language">language</label>
+                    <label><input type="radio" name="C4" value="siblings">siblings</label>
+                </div>
+            </div>
+
+            <div class="question-card" data-section="D">
+                <div class="question-text">
+                    <b>Section D:</b> Read and complete the text with words from the following list:
+                    <br><i>(have - courage - supportive - meaningful - had - feelings)</i>
+                    <p>If we (1)........talked face to face, we could have avoided any misunderstanding because we would have been honest about our (2)..................... Sometimes people become distant, but if we had been more supportive, we could have resolved problems. It also takes (3)..................... to say sorry or to share true feelings. If we had stayed close to family and friends, life would have been more (4).....................and happier.</p>
+                </div>
+
+                <div class="question-text"><b>Q13: (1)</b> If we <b>(1)</b>...talked face to face...</div>
+                <div class="options" data-correct="had">
+                    <label><input type="radio" name="D1" value="have">have</label>
+                    <label><input type="radio" name="D1" value="had">had</label>
+                    <label><input type="radio" name="D1" value="courage">courage</label>
+                    <label><input type="radio" name="D1" value="feelings">feelings</label>
+                </div>
+                
+                <div class="question-text"><b>Q14: (2)</b> ...honest about our <b>(2)</b>.</div>
+                <div class="options" data-correct="feelings">
+                    <label><input type="radio" name="D2" value="meaningful">meaningful</label>
+                    <label><input type="radio" name="D2" value="supportive">supportive</label>
+                    <label><input type="radio" name="D2" value="feelings">feelings</label>
+                    <label><input type="radio" name="D2" value="had">had</label>
+                </div>
+
+                <div class="question-text"><b>Q15: (3)</b> It also takes <b>(3)</b>... to say sorry...</div>
+                <div class="options" data-correct="courage">
+                    <label><input type="radio" name="D3" value="feelings">feelings</label>
+                    <label><input type="radio" name="D3" value="courage">courage</label>
+                    <label><input type="radio" name="D3" value="supportive">supportive</label>
+                    <label><input type="radio" name="D3" value="meaningful">meaningful</label>
+                </div>
+
+                <div class="question-text"><b>Q16: (4)</b> ...life would have been more <b>(4)</b>...and happier.</div>
+                <div class="options" data-correct="meaningful">
+                    <label><input type="radio" name="D4" value="supportive">supportive</label>
+                    <label><input type="radio" name="D4" value="courage">courage</label>
+                    <label><input type="radio" name="D4" value="meaningful">meaningful</label>
+                    <label><input type="radio" name="D4" value="feelings">feelings</label>
+                </div>
+            </div>
+            
+            <div class="question-card" data-section="E">
+                <div class="question-text">
+                    <b>Section E:</b> Read and complete the text with words from the following list:
+                    <br><i>(arguments - silence - frustrated - communication - awkward)</i>
+                    <p>Omar and his parents felt the (1)..................... that strange, heavy kind of silence that made everything feel (2)..................... It wasn't always like this... Because of school stress, phone (3)..................... and (4)..................... over small things, communication had almost disappeared. Everyone seemed (5).....................</p>
+                </div>
+
+                <div class="question-text"><b>Q17: (1)</b> Omar and his parents felt the <b>(1)</b>...</div>
+                <div class="options" data-correct="silence">
+                    <label><input type="radio" name="E1" value="arguments">arguments</label>
+                    <label><input type="radio" name="E1" value="silence">silence</label>
+                    <label><input type="radio" name="E1" value="awkward">awkward</label>
+                    <label><input type="radio" name="E1" value="frustrated">frustrated</label>
+                </div>
+                
+                <div class="question-text"><b>Q18: (2)</b> ...that made everything feel <b>(2)</b>.</div>
+                <div class="options" data-correct="awkward">
+                    <label><input type="radio" name="E2" value="silence">silence</label>
+                    <label><input type="radio" name="E2" value="awkward">awkward</label>
+                    <label><input type="radio" name="E2" value="frustrated">frustrated</label>
+                    <label><input type="radio" name="E2" value="arguments">arguments</label>
+                </div>
+
+                <div class="question-text"><b>Q19: (3)</b> ...phone <b>(3)</b>...</div>
+                <div class="options" data-correct="communication">
+                    <label><input type="radio" name="E3" value="arguments">arguments</label>
+                    <label><input type="radio" name="E3" value="frustrated">frustrated</label>
+                    <label><input type="radio" name="E3" value="communication">communication</label>
+                    <label><input type="radio" name="E3" value="awkward">awkward</label>
+                </div>
+
+                <div class="question-text"><b>Q20: (4)</b> ...and <b>(4)</b> over small things...</div>
+                <div class="options" data-correct="arguments">
+                    <label><input type="radio" name="E4" value="communication">communication</label>
+                    <label><input type="radio" name="E4" value="arguments">arguments</label>
+                    <label><input type="radio" name="E4" value="silence">silence</label>
+                    <label><input type="radio" name="E4" value="awkward">awkward</label>
+                </div>
+                
+                <div class="question-text"><b>Q21: (5)</b> Everyone seemed <b>(5)</b>.</div>
+                <div class="options" data-correct="frustrated">
+                    <label><input type="radio" name="E5" value="awkward">awkward</label>
+                    <label><input type="radio" name="E5" value="silence">silence</label>
+                    <label><input type="radio" name="E5" value="frustrated">frustrated</label>
+                    <label><input type="radio" name="E5" value="arguments">arguments</label>
+                </div>
+            </div>
+
+            <button type="button" id="finish-btn">Finish Quiz & See Score</button>
+        </form>
+
+        <div id="results">
+            <h2 style="color: #f39c12;">Quiz Results</h2>
+            <div id="score-display"></div>
+            <div id="feedback-message"></div>
+            
+            <div id="wrong-answers-report">
+                </div>
+            
+            <div class="correct-answer-card">
+                <h4>Correct Answers:</h4>
+                <ul id="correct-answers-list" style="list-style: none; padding: 0; margin: 0;"></ul>
+            </div>
+            
+            <button id="whatsapp-btn">📩 Send Your Result via WhatsApp</button>
+        </div>
+
+    </div>
+
+    <script>
+        const quizForm = document.getElementById('quiz-form');
+        const resultsDiv = document.getElementById('results');
+        const scoreDisplay = document.getElementById('score-display');
+        const feedbackMessage = document.getElementById('feedback-message');
+        const whatsappBtn = document.getElementById('whatsapp-btn');
+        const studentNameInput = document.getElementById('student-name');
+        const wrongAnswersReport = document.getElementById('wrong-answers-report');
+        const correctAnswersList = document.getElementById('correct-answers-list');
+        const finishBtn = document.getElementById('finish-btn');
+        const timerDisplay = document.getElementById('timer');
+
+        // Total time in seconds (30 minutes)
+        const totalTime = 30 * 60; 
+        let timeLeft = totalTime;
+        let timerInterval;
+
+        // All questions in the quiz (21 questions total)
+        const allQuestions = Array.from(document.querySelectorAll('.options'));
+        const totalQuestions = allQuestions.length;
+        
+        // --- Timer Functions ---
+        function formatTime(seconds) {
+            const minutes = Math.floor(seconds / 60);
+            const remainingSeconds = seconds % 60;
+            return `${String(minutes).padStart(2, '0')}:${String(remainingSeconds).padStart(2, '0')}`;
+        }
+
+        function startTimer() {
+            timerInterval = setInterval(() => {
+                timeLeft--;
+                timerDisplay.textContent = `Time Remaining: ${formatTime(timeLeft)}`;
+                if (timeLeft <= 0) {
+                    clearInterval(timerInterval);
+                    timerDisplay.textContent = "TIME'S UP! Automatically finishing the quiz.";
+                    finishQuiz();
+                }
+            }, 1000);
+        }
+
+        // Start the timer when the user types their name
+        studentNameInput.addEventListener('input', () => {
+            if (studentNameInput.value.trim() !== '' && !timerInterval) {
+                startTimer();
+            }
+        });
+        
+        // --- Scoring and Result Functions ---
+        function getSelectedValue(name) {
+            const selector = `input[name="${name}"]:checked`;
+            const radio = document.querySelector(selector);
+            return radio ? radio.value.toLowerCase() : null;
+        }
+
+        function finishQuiz() {
+            // Stop the timer
+            clearInterval(timerInterval);
+            finishBtn.style.display = 'none';
+
+            let score = 0;
+            let wrongAnswers = [];
+            let allCorrectAnswers = {};
+
+            // Clear previous results
+            wrongAnswersReport.innerHTML = '';
+            correctAnswersList.innerHTML = '';
+            
+            allQuestions.forEach((optionsDiv, index) => {
+                const questionNumber = index + 1;
+                const name = optionsDiv.querySelector('input').name;
+                const correctAnswer = optionsDiv.getAttribute('data-correct').toLowerCase();
+                const selectedAnswer = getSelectedValue(name);
+                
+                const questionCard = optionsDiv.closest('.question-card');
+                const questionTextElement = questionCard.querySelector(`.question-text:has(input[name="${name}"])`);
+                
+                // Highlight the correct answer for the overall report
+                allCorrectAnswers[questionNumber] = correctAnswer;
+                
+                // Reset card highlighting
+                optionsDiv.querySelectorAll('label').forEach(label => {
+                    label.classList.remove('highlight-correct', 'highlight-wrong');
+                });
+                
+                // Find and highlight the selected option
+                const selectedLabel = optionsDiv.querySelector(`input[value="${selectedAnswer}"]`)?.closest('label');
+                
+                if (selectedAnswer === correctAnswer) {
+                    score++;
+                    if (selectedLabel) {
+                        selectedLabel.classList.add('highlight-correct');
+                    }
+                } else {
+                    // Wrong or unanswered
+                    const questionText = questionTextElement ? questionTextElement.textContent.trim().split('\n')[0] : `Question ${questionNumber}`;
+                    
+                    wrongAnswers.push({
+                        number: questionNumber,
+                        text: questionText,
+                        selected: selectedAnswer || 'No Answer',
+                        correct: correctAnswer
+                    });
+
+                    if (selectedLabel) {
+                        selectedLabel.classList.add('highlight-wrong');
+                    }
+                    
+                    // Highlight the correct option in green
+                    const correctLabel = optionsDiv.querySelector(`input[value="${correctAnswer}"]`)?.closest('label');
+                    if (correctLabel) {
+                        correctLabel.classList.add('highlight-correct');
+                    }
+                }
+            });
+
+            // --- Display Results ---
+            const percentage = (score / totalQuestions) * 100;
+            
+            scoreDisplay.textContent = `You scored ${score} out of ${totalQuestions}!`;
+
+            if (percentage === 100) {
+                feedbackMessage.textContent = '🌟 Excellent!';
+                feedbackMessage.style.color = '#2ecc71';
+            } else if (percentage >= 75) {
+                feedbackMessage.textContent = '👍 Good job!';
+                feedbackMessage.style.color = '#3498db';
+            } else {
+                feedbackMessage.textContent = '💪 Keep practicing!';
+                feedbackMessage.style.color = '#e74c3c';
+            }
+            
+            // Populate Wrong Answers Report
+            if (wrongAnswers.length > 0) {
+                wrongAnswersReport.innerHTML = `<h3 style="color: #e74c3c; margin-bottom: 10px;">Review your wrong answers:</h3>`;
+                wrongAnswers.forEach(wa => {
+                    const waItem = document.createElement('div');
+                    waItem.style.backgroundColor = '#fceae9';
+                    waItem.style.padding = '10px';
+                    waItem.style.borderRadius = '6px';
+                    waItem.style.borderLeft = '4px solid #e74c3c';
+                    waItem.style.marginBottom = '8px';
+                    waItem.innerHTML = `
+                        <strong>Q${wa.number}:</strong> ${wa.text}<br>
+                        Your Answer: <span style="color: #c0392b; font-weight: bold;">${wa.selected}</span><br>
+                        Correct Answer: <span style="color: #27ae60; font-weight: bold;">${wa.correct}</span>
+                    `;
+                    wrongAnswersReport.appendChild(waItem);
+                    
+                    // Add correct answer to the list for WhatsApp reporting
+                    const caItem = document.createElement('li');
+                    caItem.textContent = `Q${wa.number}: ${wa.correct}`;
+                    correctAnswersList.appendChild(caItem);
+                });
+            } else {
+                wrongAnswersReport.innerHTML = `<p style="color: #2ecc71; font-weight: bold;">No wrong answers! Perfect score!</p>`;
+            }
+
+            // Populate all correct answers list (hidden when there are wrong answers to prevent clutter)
+            if (wrongAnswers.length === 0) {
+                 Object.entries(allCorrectAnswers).forEach(([qNum, ans]) => {
+                    const caItem = document.createElement('li');
+                    caItem.textContent = `Q${qNum}: ${ans}`;
+                    correctAnswersList.appendChild(caItem);
+                });
+                document.querySelector('.correct-answer-card').style.display = 'none';
+            } else {
+                document.querySelector('.correct-answer-card').style.display = 'block';
+            }
+
+
+            resultsDiv.style.display = 'block';
+            whatsappBtn.style.display = 'block';
+            window.scrollTo({ top: resultsDiv.offsetTop, behavior: 'smooth' });
+            
+            // Attach WhatsApp handler
+            whatsappBtn.onclick = () => sendWhatsAppResult(score, totalQuestions, wrongAnswers);
+        }
+
+        function sendWhatsAppResult(score, total, wrongAnswers) {
+            const studentName = studentNameInput.value.trim() || 'Student';
+            const wrongReportLines = wrongAnswers.map(wa => `\n- Q${wa.number}: Selected '${wa.selected}', Correct: '${wa.correct}'`);
+            
+            let message = `Hello, I'm ${studentName}.\nMy score on the English Quiz is ${score}/${total}.`;
+            
+            if (wrongAnswers.length > 0) {
+                message += `\n\nDetailed Report of Wrong Answers:${wrongReportLines.join('')}`;
+            } else {
+                message += `\n\nI got a perfect score! 💯`;
+            }
+
+            const encodedMessage = encodeURIComponent(message);
+            const phoneNumber = '+201500073600';
+            const whatsappURL = `https://wa.me/${phoneNumber}?text=${encodedMessage}`;
+            window.open(whatsappURL, '_blank');
+        }
+
+        finishBtn.addEventListener('click', () => {
+            if (studentNameInput.value.trim() === '') {
+                alert('Please enter your name before finishing the quiz.');
+                studentNameInput.focus();
+                return;
+            }
+            finishQuiz();
+        });
+        
+        // Prevent form submission
+        quizForm.addEventListener('submit', (e) => e.preventDefault());
+        
+    </script>
+
+</body>
+</html>
